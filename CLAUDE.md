@@ -50,4 +50,10 @@ scripts/validate-data.ts  checks the data at build time
   - Review the developer's code the way a pull request would be reviewed: point out what's good and what to change, and explain why.
 
 ## Commands
-_Add these once the project is scaffolded (dev, build, test, validate-data)._
+- `npm run dev`: dev server with hot reload (http://localhost:5173)
+- `npm run build`: type-check (`tsc -b`) and production build into `dist/`
+- `npm run preview`: serve the production build locally
+- `npm run lint`: oxlint
+- _To add later: `test` (Vitest), `validate-data`_
+
+Uses TypeScript 7 with `strict` and `noUncheckedIndexedAccess` turned on, so indexing into an array or record returns `T | undefined`.
