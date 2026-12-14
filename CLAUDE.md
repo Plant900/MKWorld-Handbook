@@ -1,0 +1,53 @@
+# mkw-shortcuts
+
+A fast, minimal web app for looking up shortcuts and strategy for Mario Kart World courses and the routes between them. The main use case: a course gets picked online, and the player has about 30 seconds to refresh on its shortcuts before the race starts. Speed and quick access matter more than anything else.
+
+## Features
+- **World map (home page):** click a course, then choose "this course" or one of its outgoing routes.
+- **Course / route view:** minimap with numbered shortcut markers, the shortcut list in race order, and general tips.
+- **Quick search:** command palette (`Ctrl+K`, `/`, or just start typing) that fuzzy-matches courses, aliases and routes (`broshills` → "Mario Bros. Circuit → Desert Hills").
+- Every page has its own URL: `/course/:id`, `/route/:from/:to`.
+
+## Stack
+- Vite + React + TypeScript (strict). Vitest for tests.
+- Static site with no backend. All data lives in `src/data/` and is bundled at build time.
+- PWA / service worker so repeat visits load instantly and work offline.
+- Phone-first layout.
+
+## Layout
+```
+public/maps/            world map + minimap images (WebP/SVG)
+src/data/courses/       one file per course: <course-id>.ts
+src/data/routes/        one file per route: <from-id>__<to-id>.ts
+src/data/index.ts       gathers data and builds lookup tables
+src/types/              Course, Route, Shortcut, ...
+src/features/<name>/    code grouped by feature: world-map, course-view, search
+src/lib/                small shared helpers
+scripts/validate-data.ts  checks the data at build time
+```
+
+## Data rules
+- Routes are **one-way**: A → B and B → A are separate routes with separate files.
+- IDs are kebab-case and used directly in URLs.
+- Shortcuts have an `order` field (position along the race) and are always shown sorted by it. `mapPosition` is 0–1, relative to the minimap image.
+- `requirements` is a list of alternatives (`[["itemless"], ["mushroom"]]` means "itemless, or with a mushroom").
+- Media is YouTube links with timestamps for now, local WebM later. Never load video until the user taps it.
+- Contributions arrive as pull requests. There is no upload UI.
+
+## Performance rules
+- Don't add a dependency without a clear reason. Check its bundle size first.
+- Images: modern formats, explicit width/height, and load only what the current page needs.
+- Split code by route so each page loads only what it uses.
+
+## Working agreement (important)
+- **Never run git write commands** (commit, push, branch, tag, or creating a repo). The developer does all git work. At sensible points, suggest that it's time to commit, with a commit message and the commands. Read-only git (`status`, `diff`, `log`) is fine.
+- **This is a learning project, but Claude writes most of the code.** The developer is a newer web dev with hobby TS/React experience. They want to understand everything that goes in, and to build only a few features themselves.
+  - Claude does most of the work: setup, config, most components, and data tooling. Keep the developer informed: say briefly what was built, how it works, and why it was done that way.
+  - Hand over only a few features, picked because they teach something useful (e.g. the fuzzy matcher). Suggest them; the developer decides. Don't use `TODO(human)` markers for routine code.
+  - For features the developer takes on, give well-scoped tasks with type stubs and, where useful, failing tests to make pass.
+  - When the developer is stuck, give hints step by step before showing a full solution, unless they ask for the solution.
+  - Explain the reasons behind decisions like a senior dev would, and link to official docs (MDN, react.dev, TS Handbook, Vite, Vitest).
+  - Review the developer's code the way a pull request would be reviewed: point out what's good and what to change, and explain why.
+
+## Commands
+_Add these once the project is scaffolded (dev, build, test, validate-data)._
