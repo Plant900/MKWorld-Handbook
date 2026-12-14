@@ -33,8 +33,11 @@ scripts/validate-data.ts  checks the data at build time
 
 - Routes are **one-way**: A → B and B → A are separate routes with separate files.
 - IDs are kebab-case and used directly in URLs.
-- Shortcuts have an `order` field (position along the race) and are always shown sorted by it. `mapPosition` is 0–1, relative to the minimap image.
-- `requirements` is a list of alternatives (`[["itemless"], ["mushroom"]]` means "itemless, or with a mushroom").
+- Types live in `src/types/index.ts`. Data files `export default { ... } satisfies Course` (or `Route`).
+- Shortcuts have an `order` field (position along the race; leave gaps like 10, 20, 30). `src/data/index.ts` sorts them, so components never sort. `position` is 0–1, relative to the minimap image.
+- Each shortcut has one or more `methods` (alternative ways to do it). A method's `items` is a list of `{ item, count }` where `count` is the minimum needed; an empty list means itemless.
+- App code imports data only from `src/data/index.ts` (`courses`, `routes`, `getCourse`, `getRoute`, `getRoutesFrom`), never from individual data files.
+- Rules TypeScript can't express (unique IDs and orders, file name matches ID, positions within 0–1, ...) live in `src/data/validate.ts`. They run as tests, and `npm run build` fails if any data is invalid.
 - Media is YouTube links with timestamps for now, local WebM later. Never load video until the user taps it.
 - Contributions arrive as pull requests. There is no upload UI.
 
@@ -58,10 +61,11 @@ scripts/validate-data.ts  checks the data at build time
 ## Commands
 
 - `npm run dev`: dev server with hot reload (http://localhost:5173)
-- `npm run build`: type-check (`tsc -b`) and production build into `dist/`
+- `npm run build`: type-check (`tsc -b`), run all tests, then production build into `dist/`
 - `npm run preview`: serve the production build locally
 - `npm run lint`: oxlint
 - `npm run format` / `npm run format:check`: Prettier (double quotes, semicolons, trailing commas). Run before committing.
-- _To add later: `test` (Vitest), `validate-data`_
+- `npm test`: Vitest in watch mode (`npx vitest run` for a single run)
+- `npm run validate-data`: run only the data checks
 
 Uses TypeScript 7 with `strict` and `noUncheckedIndexedAccess` turned on, so indexing into an array or record returns `T | undefined`.
