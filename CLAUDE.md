@@ -3,18 +3,21 @@
 A fast, minimal web app for looking up shortcuts and strategy for Mario Kart World courses and the routes between them. The main use case: a course gets picked online, and the player has about 30 seconds to refresh on its shortcuts before the race starts. Speed and quick access matter more than anything else.
 
 ## Features
+
 - **World map (home page):** click a course, then choose "this course" or one of its outgoing routes.
 - **Course / route view:** minimap with numbered shortcut markers, the shortcut list in race order, and general tips.
 - **Quick search:** command palette (`Ctrl+K`, `/`, or just start typing) that fuzzy-matches courses, aliases and routes (`broshills` → "Mario Bros. Circuit → Desert Hills").
 - Every page has its own URL: `/course/:id`, `/route/:from/:to`.
 
 ## Stack
+
 - Vite + React + TypeScript (strict). Vitest for tests.
 - Static site with no backend. All data lives in `src/data/` and is bundled at build time.
 - PWA / service worker so repeat visits load instantly and work offline.
 - Phone-first layout.
 
 ## Layout
+
 ```
 public/maps/            world map + minimap images (WebP/SVG)
 src/data/courses/       one file per course: <course-id>.ts
@@ -27,6 +30,7 @@ scripts/validate-data.ts  checks the data at build time
 ```
 
 ## Data rules
+
 - Routes are **one-way**: A → B and B → A are separate routes with separate files.
 - IDs are kebab-case and used directly in URLs.
 - Shortcuts have an `order` field (position along the race) and are always shown sorted by it. `mapPosition` is 0–1, relative to the minimap image.
@@ -35,11 +39,13 @@ scripts/validate-data.ts  checks the data at build time
 - Contributions arrive as pull requests. There is no upload UI.
 
 ## Performance rules
+
 - Don't add a dependency without a clear reason. Check its bundle size first.
 - Images: modern formats, explicit width/height, and load only what the current page needs.
 - Split code by route so each page loads only what it uses.
 
 ## Working agreement (important)
+
 - **Never run git write commands** (commit, push, branch, tag, or creating a repo). The developer does all git work. At sensible points, suggest that it's time to commit, with a commit message and the commands. Read-only git (`status`, `diff`, `log`) is fine.
 - **This is a learning project, but Claude writes most of the code.** The developer is a newer web dev with hobby TS/React experience. They want to understand everything that goes in, and to build only a few features themselves.
   - Claude does most of the work: setup, config, most components, and data tooling. Keep the developer informed: say briefly what was built, how it works, and why it was done that way.
@@ -50,10 +56,12 @@ scripts/validate-data.ts  checks the data at build time
   - Review the developer's code the way a pull request would be reviewed: point out what's good and what to change, and explain why.
 
 ## Commands
+
 - `npm run dev`: dev server with hot reload (http://localhost:5173)
 - `npm run build`: type-check (`tsc -b`) and production build into `dist/`
 - `npm run preview`: serve the production build locally
 - `npm run lint`: oxlint
+- `npm run format` / `npm run format:check`: Prettier (double quotes, semicolons, trailing commas). Run before committing.
 - _To add later: `test` (Vitest), `validate-data`_
 
 Uses TypeScript 7 with `strict` and `noUncheckedIndexedAccess` turned on, so indexing into an array or record returns `T | undefined`.
