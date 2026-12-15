@@ -1,7 +1,7 @@
 function App() {
   return (
     <main>
-      <h1>mkw-shortcuts</h1>
+      <h1>MKWorld Handbook</h1>
       <p>Mario Kart World shortcuts, coming soon.</p>
     </main>
   );

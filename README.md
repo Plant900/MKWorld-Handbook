@@ -1,6 +1,6 @@
-# mkw-shortcuts
+# MKWorld Handbook
 
-Quick-reference shortcuts and strategy for Mario Kart World courses and routes.
+An open-source, community-maintained handbook of shortcuts and strategy for Mario Kart World courses and routes.
 
 ## Development
 

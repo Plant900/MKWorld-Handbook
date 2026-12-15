@@ -81,11 +81,8 @@ export function getRoute(from: string, to: string): Route | undefined {
 
 /** Routes that start at the given course, sorted by destination name. */
 export function getRoutesFrom(id: CourseId): Route[] {
+  const destName = (r: Route) => getCourse(r.to)?.name ?? r.to;
   return routes
     .filter((r) => r.from === id)
-    .toSorted((a, b) =>
-      (getCourse(a.to)?.name ?? a.to).localeCompare(
-        getCourse(b.to)?.name ?? b.to,
-      ),
-    );
+    .toSorted((a, b) => destName(a).localeCompare(destName(b)));
 }

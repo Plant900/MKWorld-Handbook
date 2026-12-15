@@ -13,9 +13,12 @@ describe("real data", () => {
   it("looks up courses and routes", () => {
     expect(getCourse("desert-hills")?.name).toBe("Desert Hills");
     expect(getCourse("not-a-course")).toBeUndefined();
-    expect(getRoute("crown-city", "desert-hills")).toBeDefined();
-    // Routes are one-way.
-    expect(getRoute("desert-hills", "crown-city")).toBeUndefined();
+    expect(getRoute("crown-city", "desert-hills")?.to).toBe("desert-hills");
+    // Direction matters: B → A is a separate entry (usually with its own
+    // shortcuts), never the same route looked up backwards.
+    expect(getRoute("desert-hills", "crown-city")).not.toBe(
+      getRoute("crown-city", "desert-hills"),
+    );
   });
 });
 
@@ -28,7 +31,7 @@ describe("validateData", () => {
     order: 10,
     position: { x: 0.5, y: 0.5 },
     description: "",
-    methods: [{ items: [], difficulty: 1 }],
+    methods: [{ items: [], difficulty: "easy" }],
     ...overrides,
   });
   const route = (overrides: Partial<Route> = {}): Route => ({
@@ -77,7 +80,7 @@ describe("validateData", () => {
         shortcuts: [
           shortcut({
             methods: [
-              { items: [{ item: "mushroom", count: 0 }], difficulty: 1 },
+              { items: [{ item: "mushroom", count: 0 }], difficulty: "easy" },
             ],
           }),
         ],

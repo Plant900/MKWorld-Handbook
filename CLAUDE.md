@@ -1,10 +1,10 @@
-# mkw-shortcuts
+# MKWorld Handbook
 
-A fast, minimal web app for looking up shortcuts and strategy for Mario Kart World courses and the routes between them. The main use case: a course gets picked online, and the player has about 30 seconds to refresh on its shortcuts before the race starts. Speed and quick access matter more than anything else.
+An open-source, community-maintained, fast and minimal web app for looking up shortcuts and strategy for Mario Kart World courses and the routes between them. The main use case: a course gets picked online, and the player has about 30 seconds to refresh on its shortcuts before the race starts. Speed and quick access matter more than anything else.
 
 ## Features
 
-- **World map (home page):** click a course, then choose "this course" or one of its outgoing routes.
+- **Home page:** a filterable list of all courses and routes.
 - **Course / route view:** minimap with numbered shortcut markers, the shortcut list in race order, and general tips.
 - **Quick search:** command palette (`Ctrl+K`, `/`, or just start typing) that fuzzy-matches courses, aliases and routes (`broshills` → "Mario Bros. Circuit → Desert Hills").
 - Every page has its own URL: `/course/:id`, `/route/:from/:to`.
@@ -19,19 +19,19 @@ A fast, minimal web app for looking up shortcuts and strategy for Mario Kart Wor
 ## Layout
 
 ```
-public/maps/            world map + minimap images (WebP/SVG)
+public/maps/            minimap images (WebP/SVG)
 src/data/courses/       one file per course: <course-id>.ts
 src/data/routes/        one file per route: <from-id>__<to-id>.ts
 src/data/index.ts       gathers data and builds lookup tables
 src/types/              Course, Route, Shortcut, ...
-src/features/<name>/    code grouped by feature: world-map, course-view, search
+src/features/<name>/    code grouped by feature: home, guide-view, search
+src/data/validate.ts    data checks (run by data.test.ts, so tests and builds fail on bad data)
 src/lib/                small shared helpers
-scripts/validate-data.ts  checks the data at build time
 ```
 
 ## Data rules
 
-- Routes are **one-way**: A → B and B → A are separate routes with separate files.
+- Routes are **directional**: most course pairs have both A → B and B → A, stored as separate files with different shortcuts (they share road but are driven the other way). A few routes exist in one direction only.
 - IDs are kebab-case and used directly in URLs.
 - Types live in `src/types/index.ts`. Data files `export default { ... } satisfies Course` (or `Route`).
 - Shortcuts have an `order` field (position along the race; leave gaps like 10, 20, 30). `src/data/index.ts` sorts them, so components never sort. `position` is 0–1, relative to the minimap image.
@@ -39,7 +39,8 @@ scripts/validate-data.ts  checks the data at build time
 - App code imports data only from `src/data/index.ts` (`courses`, `routes`, `getCourse`, `getRoute`, `getRoutesFrom`), never from individual data files.
 - Rules TypeScript can't express (unique IDs and orders, file name matches ID, positions within 0–1, ...) live in `src/data/validate.ts`. They run as tests, and `npm run build` fails if any data is invalid.
 - Media is YouTube links with timestamps for now, local WebM later. Never load video until the user taps it.
-- Contributions arrive as pull requests. There is no upload UI.
+- Contributions arrive as pull requests. There is no upload UI and no user accounts. Planned: a GitHub issue form for suggestions, a GitHub Action that turns them into PRs, video evidence required, review by trusted players, and contributor credit on the site.
+- Code and data are open source and should stay forkable: nothing may depend on a server or service only the maintainer controls.
 
 ## Performance rules
 

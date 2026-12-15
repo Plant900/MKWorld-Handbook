@@ -18,7 +18,7 @@ export default {
       methods: [
         {
           items: [],
-          difficulty: 5,
+          difficulty: "very-hard",
           media: [{ kind: "youtube", videoId: "UOvg69xTsEA", start: 1836 }],
         },
       ],

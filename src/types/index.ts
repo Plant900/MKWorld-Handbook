@@ -16,8 +16,12 @@ export interface Point {
   y: number;
 }
 
-/** 1 = anyone can do it, 5 = top-level players only. */
-export type Difficulty = 1 | 2 | 3 | 4 | 5;
+/**
+ * Difficulty levels, easiest first. The array gives the order (for sorting
+ * and filtering); the type is derived from it, same pattern as `COURSE_IDS`.
+ */
+export const DIFFICULTIES = ["easy", "medium", "hard", "very-hard"] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
 
 // ---------------------------------------------------------------------------
 // Requirements
@@ -124,11 +128,13 @@ export interface Course extends Guide {
   name: string;
   /** Extra search terms: abbreviations, nicknames ("mbc"). */
   aliases: string[];
-  /** Where the course sits on the world map. */
-  worldPosition: Point;
 }
 
-/** A one-way drive between two courses. A → B and B → A are separate routes. */
+/**
+ * A drive from one course to another. Direction matters: most pairs have
+ * both A → B and B → A, stored as two separate routes with different
+ * shortcuts, even though they share much of the same road.
+ */
 export interface Route extends Guide {
   from: CourseId;
   to: CourseId;

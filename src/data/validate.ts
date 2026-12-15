@@ -1,6 +1,6 @@
 /**
  * Data checks that TypeScript can't express. Types catch wrong *shapes*
- * (`difficulty: 6`, a misspelled course ID); this catches wrong *values*:
+ * (`difficulty: "extreme"`, a misspelled course ID); this catches wrong *values*:
  * duplicate IDs, positions off the map, a file named differently from the
  * route inside it, and so on.
  *
@@ -41,7 +41,6 @@ export function validateData(
       errors.push(`${path}: duplicate course id "${course.id}"`);
     }
     seenCourses.add(course.id);
-    checkPoint(errors, `${path} worldPosition`, course.worldPosition);
     checkGuide(errors, path, course);
   }
   for (const id of COURSE_IDS) {
