@@ -15,6 +15,8 @@ export default {
       position: { x: 0.5, y: 0.5 },
       description:
         "Charge jump onto the rail, bounce through trees and ride on canyon wall momentarily.",
+      // TODO: placeholder chosen by Claude; please confirm.
+      priority: "recommended",
       methods: [
         {
           items: [],

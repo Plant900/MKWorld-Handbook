@@ -31,6 +31,7 @@ describe("validateData", () => {
     order: 10,
     position: { x: 0.5, y: 0.5 },
     description: "",
+    priority: "essential",
     methods: [{ items: [], difficulty: "easy" }],
     ...overrides,
   });

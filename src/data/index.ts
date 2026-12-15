@@ -52,18 +52,33 @@ export const courses: Course[] = Object.values(courseFiles)
   .map(withSortedShortcuts)
   .toSorted((a, b) => a.name.localeCompare(b.name));
 
-/** All routes, in no particular order. */
-export const routes: Route[] =
-  Object.values(routeFiles).map(withSortedShortcuts);
+// Lookup tables. A `Map` gives fast lookup by key and, unlike a plain
+// object, has no inherited keys like "constructor" that a URL could hit.
+const courseById = new Map(courses.map((c) => [c.id, c]));
+
+/**
+ * Display name for a course ID. Every `CourseId` has a course file (the
+ * validator enforces it), so the `?? id` fallback is only there to satisfy
+ * TypeScript, which can't know that.
+ */
+export function courseName(id: CourseId): string {
+  return courseById.get(id)?.name ?? id;
+}
+
+/** All routes, sorted by start course name, then destination name. */
+export const routes: Route[] = Object.values(routeFiles)
+  .map(withSortedShortcuts)
+  .toSorted(
+    (a, b) =>
+      courseName(a.from).localeCompare(courseName(b.from)) ||
+      courseName(a.to).localeCompare(courseName(b.to)),
+  );
 
 /** The key a route is stored under, also used as its file name. */
 export function routeKey(from: CourseId, to: CourseId): string {
   return `${from}__${to}`;
 }
 
-// Lookup tables. A `Map` gives fast lookup by key and, unlike a plain
-// object, has no inherited keys like "constructor" that a URL could hit.
-const courseById = new Map(courses.map((c) => [c.id, c]));
 const routeByKey = new Map(routes.map((r) => [routeKey(r.from, r.to), r]));
 
 /**
@@ -81,7 +96,7 @@ export function getRoute(from: string, to: string): Route | undefined {
 
 /** Routes that start at the given course, sorted by destination name. */
 export function getRoutesFrom(id: CourseId): Route[] {
-  const destName = (r: Route) => getCourse(r.to)?.name ?? r.to;
+  const destName = (r: Route) => courseName(r.to);
   return routes
     .filter((r) => r.from === id)
     .toSorted((a, b) => destName(a).localeCompare(destName(b)));

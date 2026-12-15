@@ -26,7 +26,8 @@ src/data/index.ts       gathers data and builds lookup tables
 src/types/              Course, Route, Shortcut, ...
 src/features/<name>/    code grouped by feature: home, guide-view, search
 src/data/validate.ts    data checks (run by data.test.ts, so tests and builds fail on bad data)
-src/lib/                small shared helpers
+src/lib/                small shared helpers: router.ts (hand-written router), Link.tsx, use-title.ts, assert-never.ts
+src/App.tsx             maps the current Page to a component; the only place URL params become data or a 404
 ```
 
 ## Data rules
@@ -35,8 +36,9 @@ src/lib/                small shared helpers
 - IDs are kebab-case and used directly in URLs.
 - Types live in `src/types/index.ts`. Data files `export default { ... } satisfies Course` (or `Route`).
 - Shortcuts have an `order` field (position along the race; leave gaps like 10, 20, 30). `src/data/index.ts` sorts them, so components never sort. `position` is 0–1, relative to the minimap image.
+- Each shortcut has a required `priority` (`essential` | `recommended` | `optional`). Ordered value sets (`DIFFICULTIES`, `PRIORITIES`) are `as const` arrays with types derived from them; the array order is the sort order.
 - Each shortcut has one or more `methods` (alternative ways to do it). A method's `items` is a list of `{ item, count }` where `count` is the minimum needed; an empty list means itemless.
-- App code imports data only from `src/data/index.ts` (`courses`, `routes`, `getCourse`, `getRoute`, `getRoutesFrom`), never from individual data files.
+- App code imports data only from `src/data/index.ts` (`courses`, `routes`, `courseName`, `getCourse`, `getRoute`, `getRoutesFrom`), never from individual data files.
 - Rules TypeScript can't express (unique IDs and orders, file name matches ID, positions within 0–1, ...) live in `src/data/validate.ts`. They run as tests, and `npm run build` fails if any data is invalid.
 - Media is YouTube links with timestamps for now, local WebM later. Never load video until the user taps it.
 - Contributions arrive as pull requests. There is no upload UI and no user accounts. Planned: a GitHub issue form for suggestions, a GitHub Action that turns them into PRs, video evidence required, review by trusted players, and contributor credit on the site.
@@ -46,7 +48,7 @@ src/lib/                small shared helpers
 
 - Don't add a dependency without a clear reason. Check its bundle size first.
 - Images: modern formats, explicit width/height, and load only what the current page needs.
-- Split code by route so each page loads only what it uses.
+- Split code by page (`React.lazy`) only once a page gets heavy (e.g. a video player). For pages this small, an extra request on navigation costs more than it saves.
 
 ## Working agreement (important)
 
@@ -70,3 +72,9 @@ src/lib/                small shared helpers
 - `npm run validate-data`: run only the data checks
 
 Uses TypeScript 7 with `strict` and `noUncheckedIndexedAccess` turned on, so indexing into an array or record returns `T | undefined`.
+
+## Routing
+
+- Hand-written, no library: `src/lib/router.ts`. Build URLs with `paths.*`, link with `<Link to>`, never a raw `<a href>` for in-app links.
+- Adding a page: add a member to the `Page` union, a case in `parsePath` (with a test), and a case in `renderPage` in `App.tsx`. `assertNever` makes a missing case a compile error.
+- The host must serve `index.html` for unknown paths (SPA fallback). Vite's dev/preview servers do this; check it when choosing hosting.

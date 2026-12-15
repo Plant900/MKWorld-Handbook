@@ -23,6 +23,15 @@ export interface Point {
 export const DIFFICULTIES = ["easy", "medium", "hard", "very-hard"] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
+/**
+ * How important a shortcut is to learn, most important first.
+ * - essential: learn first; everyone at a competitive level does it.
+ * - recommended: worth learning once you have the essentials.
+ * - optional: small gain, niche, or situational.
+ */
+export const PRIORITIES = ["essential", "recommended", "optional"] as const;
+export type Priority = (typeof PRIORITIES)[number];
+
 // ---------------------------------------------------------------------------
 // Requirements
 // ---------------------------------------------------------------------------
@@ -100,6 +109,7 @@ export interface Shortcut {
   /** Marker position on the minimap. */
   position: Point;
   description: string;
+  priority: Priority;
   /** Rough time saved, e.g. "~0.5s". Kept as text because it's an estimate. */
   timeSaved?: string;
   methods: Method[];
