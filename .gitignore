@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Downloaded reference images for tracing minimaps. Not ours to redistribute.
+/map-sources/

@@ -66,6 +66,16 @@ export function validateData(
 
 /** Checks shared by courses and routes. */
 function checkGuide(errors: string[], path: string, guide: Guide): void {
+  if (guide.minimap) {
+    const { src, width, height } = guide.minimap;
+    if (src.startsWith("/")) {
+      errors.push(`${path} minimap: src must not start with "/"`);
+    }
+    if (!(width > 0 && height > 0)) {
+      errors.push(`${path} minimap: width and height must be above 0`);
+    }
+  }
+
   const seenIds = new Set<string>();
   const seenOrders = new Set<number>();
 

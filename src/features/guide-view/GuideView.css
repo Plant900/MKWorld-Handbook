@@ -1,0 +1,33 @@
+/* Minimal layout only; styling comes later. */
+
+.shortcut-card {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.shortcut-card-body {
+  flex: 1;
+}
+
+.minimap {
+  position: relative; /* the marker is positioned against this box */
+  width: 120px;
+  flex-shrink: 0;
+}
+
+.minimap img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.minimap-marker {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #e53935;
+  /* left/top put the marker's corner on the point; this centres it there. */
+  transform: translate(-50%, -50%);
+}

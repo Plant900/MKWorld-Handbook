@@ -1,10 +1,8 @@
 import type { Guide } from "../../types";
+import "./GuideView.css";
+import { ShortcutCard } from "./ShortcutCard";
 
-/**
- * The part shared by course and route pages: shortcuts and tips.
- * Placeholder layout; the real view (minimap, markers, variants, videos) is
- * the next step.
- */
+/** The part shared by course and route pages: shortcuts and tips. */
 export function GuideView({ guide }: { guide: Guide }) {
   return (
     <>
@@ -17,8 +15,7 @@ export function GuideView({ guide }: { guide: Guide }) {
           <ol>
             {guide.shortcuts.map((shortcut) => (
               <li key={shortcut.id}>
-                <strong>{shortcut.name}</strong> ({shortcut.priority})
-                <p>{shortcut.description}</p>
+                <ShortcutCard shortcut={shortcut} minimap={guide.minimap} />
               </li>
             ))}
           </ol>

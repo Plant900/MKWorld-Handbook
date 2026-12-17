@@ -38,7 +38,6 @@ describe("validateData", () => {
   const route = (overrides: Partial<Route> = {}): Route => ({
     from: "crown-city",
     to: "desert-hills",
-    minimap: "",
     tips: [],
     shortcuts: [],
     ...overrides,
@@ -88,5 +87,14 @@ describe("validateData", () => {
       }),
     });
     expect(errors).toHaveLength(1);
+  });
+
+  it("catches a bad minimap", () => {
+    const errors = routeErrors({
+      "./routes/crown-city__desert-hills.ts": route({
+        minimap: { src: "/maps/a.svg", width: 0, height: 100 },
+      }),
+    });
+    expect(errors).toHaveLength(2);
   });
 });

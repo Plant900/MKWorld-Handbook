@@ -120,13 +120,28 @@ export interface Shortcut {
 // ---------------------------------------------------------------------------
 
 /**
+ * A minimap image. `width` and `height` are its natural size (for an SVG,
+ * its viewBox size). The <img> gets them so the browser can reserve the
+ * right amount of space before the image loads, instead of the page jumping
+ * when it arrives.
+ * https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img#width
+ */
+export interface MinimapImage {
+  /** Path relative to `public/`, without a leading slash: "maps/routes/a__b.svg". */
+  src: string;
+  width: number;
+  height: number;
+}
+// ---------------------------------------------------------------------------
+
+/**
  * What a course and a route have in common: everything the guide view
  * needs to render. Because both extend this, one view component can show
  * either.
  */
 export interface Guide {
-  /** Minimap image path, relative to `public/`. */
-  minimap: string;
+  /** Optional until every course and route has a traced map. */
+  minimap?: MinimapImage;
   /** General strategy, one tip per entry. */
   tips: string[];
   shortcuts: Shortcut[];
