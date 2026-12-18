@@ -16,10 +16,12 @@
   flex-shrink: 0;
 }
 
-.minimap img {
-  display: block;
-  width: 100%;
-  height: auto;
+.minimap-track {
+  position: absolute;
+  inset: 0;
+  background: var(--map);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
 }
 
 .minimap-marker {

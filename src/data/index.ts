@@ -6,6 +6,7 @@
  * `routes/a__b.ts` is all it takes to add data.
  */
 import type { Course, CourseId, Guide, Route } from "../types";
+import { wikiMinimaps } from "./minimaps";
 
 // ---------------------------------------------------------------------------
 // Loading
@@ -32,13 +33,19 @@ export const routeFiles = import.meta.glob<Route>("./routes/*.ts", {
 });
 
 /**
- * Returns a copy of a guide with its shortcuts sorted into race order, so no
- * component ever needs to sort. `toSorted` (ES2023) returns a new array
- * instead of sorting in place, so the imported data is never mutated.
+ * Returns a copy of a guide, ready for the app:
+ * - Shortcuts sorted into race order, so no component ever needs to sort.
+ *   `toSorted` (ES2023) returns a new array instead of sorting in place, so
+ *   the imported data is never mutated.
+ * - A minimap filled in from the downloaded wiki maps, unless the data file
+ *   sets its own (e.g. a traced SVG).
+ *
+ * @param key course ID or route key, used to find the wiki minimap
  */
-function withSortedShortcuts<T extends Guide>(guide: T): T {
+function prepareGuide<T extends Guide>(guide: T, key: string): T {
   return {
     ...guide,
+    minimap: guide.minimap ?? wikiMinimaps[key],
     shortcuts: guide.shortcuts.toSorted((a, b) => a.order - b.order),
   };
 }
@@ -49,7 +56,7 @@ function withSortedShortcuts<T extends Guide>(guide: T): T {
 
 /** All courses, alphabetical by display name. */
 export const courses: Course[] = Object.values(courseFiles)
-  .map(withSortedShortcuts)
+  .map((course) => prepareGuide(course, course.id))
   .toSorted((a, b) => a.name.localeCompare(b.name));
 
 // Lookup tables. A `Map` gives fast lookup by key and, unlike a plain
@@ -67,7 +74,7 @@ export function courseName(id: CourseId): string {
 
 /** All routes, sorted by start course name, then destination name. */
 export const routes: Route[] = Object.values(routeFiles)
-  .map(withSortedShortcuts)
+  .map((route) => prepareGuide(route, routeKey(route.from, route.to)))
   .toSorted(
     (a, b) =>
       courseName(a.from).localeCompare(courseName(b.from)) ||

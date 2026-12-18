@@ -5,6 +5,7 @@
   --bg: #ffffff;
   --fg: #1a1a1a;
   --muted: #666666;
+  --map: #9aa5bd;
 
   font-family:
     system-ui,
@@ -22,6 +23,7 @@
     --bg: #121212;
     --fg: #ededed;
     --muted: #a0a0a0;
+    --map: #5c6680;
   }
 }
 

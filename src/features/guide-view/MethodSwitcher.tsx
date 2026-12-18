@@ -29,7 +29,7 @@ export function MethodSwitcher({
         <button
           key={index}
           type="button"
-          aria-pressed={selected === index ? true : false}
+          aria-pressed={selected === index}
           onClick={() => onSelect(index)}
         >
           {methodLabel(method)}
