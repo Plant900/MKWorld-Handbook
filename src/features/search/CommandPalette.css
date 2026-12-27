@@ -1,0 +1,44 @@
+/* Minimal layout only; styling comes later. */
+
+.palette {
+  width: min(32rem, calc(100% - 32px));
+  margin: 10vh auto auto;
+  /* No padding on the dialog itself, so every click on it is a click on
+     .palette-body or outside it (see the onClick in CommandPalette). */
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.palette::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.palette-body {
+  padding: 12px;
+}
+
+.palette input {
+  width: 100%;
+  padding: 8px;
+  font: inherit;
+}
+
+.palette-results {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.palette-results li {
+  padding: 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* The highlighted result: the one Enter would open. */
+.palette-results [aria-selected="true"] {
+  background: color-mix(in srgb, var(--fg) 12%, transparent);
+}

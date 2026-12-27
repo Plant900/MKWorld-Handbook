@@ -7,7 +7,12 @@
  * - Reads PNGs from map-sources/wiki/{courses,routes}/.
  * - Writes SVGs to public/maps/wiki/ and their sizes to src/data/minimaps.ts.
  *   Both are committed, so nobody else needs to run this: only rerun it
- *   after downloading new or changed maps. (The PNGs stay gitignored.)
+ *   after adding new or changed maps. (The PNGs stay gitignored.)
+ *
+ * Safe to run with only some of the PNGs, or none: it adds or replaces the
+ * SVGs it has a PNG for and never deletes others. src/data/minimaps.ts is
+ * built from the SVGs that exist, not from the PNGs. To remove a map,
+ * delete its SVG and run this again.
  *
  * The SVG has no colour of its own: the app uses it as a CSS mask and
  * paints it with a colour from the stylesheet.
@@ -17,8 +22,6 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
-  rmSync,
-  statSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
@@ -66,33 +69,42 @@ function silhouette(png: PNG): string {
   );
 }
 
-async function main() {
-  if (!existsSync(SOURCE_DIR)) {
-    throw new Error("No source maps. Run `npm run download-maps` first.");
-  }
-  // Start clean, so maps whose source was removed don't linger.
-  rmSync(OUT_DIR, { recursive: true, force: true });
-
-  const manifest: Record<
-    string,
-    { src: string; width: number; height: number }
-  > = {};
-  let totalBytes = 0;
-
+/** Makes an SVG for every source PNG. Returns how many it made. */
+function convertSources(): number {
+  let made = 0;
   for (const folder of FOLDERS) {
     const sourceFolder = join(SOURCE_DIR, folder);
     if (!existsSync(sourceFolder)) continue;
     mkdirSync(join(OUT_DIR, folder), { recursive: true });
-
     for (const file of readdirSync(sourceFolder)) {
       if (!file.endsWith(".png")) continue;
-      const key = file.replace(/\.png$/, "");
       const png = PNG.sync.read(readFileSync(join(sourceFolder, file)));
-      const src = `maps/wiki/${folder}/${key}.svg`;
-      const outPath = join(ROOT, "public", src);
-      writeFileSync(outPath, silhouette(png));
-      totalBytes += statSync(outPath).size;
-      manifest[key] = { src, width: png.width, height: png.height };
+      const svgName = file.replace(/\.png$/, ".svg");
+      writeFileSync(join(OUT_DIR, folder, svgName), silhouette(png));
+      made++;
+    }
+  }
+  return made;
+}
+
+/** Writes src/data/minimaps.ts from the SVGs in public/maps/wiki/. */
+async function writeManifest(): Promise<number> {
+  const manifest: Record<
+    string,
+    { src: string; width: number; height: number }
+  > = {};
+  for (const folder of FOLDERS) {
+    const outFolder = join(OUT_DIR, folder);
+    if (!existsSync(outFolder)) continue;
+    for (const file of readdirSync(outFolder)) {
+      if (!file.endsWith(".svg")) continue;
+      const svg = readFileSync(join(outFolder, file), "utf8");
+      // The size is in the SVG's own width="…" height="…" attributes.
+      const width = Number(/ width="(\d+)"/.exec(svg)?.[1]);
+      const height = Number(/ height="(\d+)"/.exec(svg)?.[1]);
+      if (!width || !height) throw new Error(`No size in ${folder}/${file}`);
+      const key = file.replace(/\.svg$/, "");
+      manifest[key] = { src: `maps/wiki/${folder}/${file}`, width, height };
     }
   }
 
@@ -112,11 +124,15 @@ export const wikiMinimaps: Partial<Record<string, MinimapImage>> = ${JSON.string
     MANIFEST,
     await prettier.format(source, { ...options, filepath: MANIFEST }),
   );
+  return Object.keys(manifest).length;
+}
 
-  const count = Object.keys(manifest).length;
+async function main() {
+  const made = convertSources();
+  if (made === 0) console.log("No source PNGs in map-sources/wiki/.");
+  const total = await writeManifest();
   console.log(
-    `Made ${count} silhouettes, ${(totalBytes / 1024).toFixed(0)} KB in total ` +
-      `(${(totalBytes / 1024 / count).toFixed(1)} KB each on average).`,
+    `Made ${made} silhouettes; ${total} maps in src/data/minimaps.ts.`,
   );
 }
 

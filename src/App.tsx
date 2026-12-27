@@ -3,6 +3,7 @@ import { CoursePage } from "./features/guide-view/CoursePage";
 import { RoutePage } from "./features/guide-view/RoutePage";
 import { HomePage } from "./features/home/HomePage";
 import { NotFoundPage } from "./features/not-found/NotFoundPage";
+import { CommandPalette } from "./features/search/CommandPalette";
 import { assertNever } from "./lib/assert-never";
 import { Link } from "./lib/Link";
 import { paths, usePage, type Page } from "./lib/router";
@@ -14,6 +15,7 @@ function App() {
     <>
       <header className="site-header">
         <Link to={paths.home()}>MKWorld Handbook</Link>
+        <CommandPalette />
       </header>
       <main>{renderPage(page)}</main>
     </>
